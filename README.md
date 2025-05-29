@@ -1,3 +1,5 @@
+# AEGIS (Adiabatic Evolution through Gravitationally Induced Stripping)
+
 # adiabatic-tides
 Code for evaluating the tidal stripping of dark matter (sub)haloes in the adiabatic limit. For details please read the paper [arXiv:2207.00604](https://arxiv.org/abs/2207.00604)
 
