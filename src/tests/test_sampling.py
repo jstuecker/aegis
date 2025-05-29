@@ -1,4 +1,4 @@
-import adiabatic_tides as at
+import aegis as ag
 import numpy as np
 import pytest
 import matplotlib
@@ -17,9 +17,9 @@ def test_sample_radii_fixed(profile, embed_plot):
 
     rmax = 1.
     
-    rs = at.numerics.sample.sample_radii(ri, prof.m_of_r(ri), 1000000, rmax=rmax)
+    rs = ag.numerics.sample.sample_radii(ri, prof.m_of_r(ri), 1000000, rmax=rmax)
     ms = np.ones_like(rs) * prof.m_of_r(rmax) / len(rs)
-    pprof = at.profiles.ParticleProfile((rs, ms), rbins=np.logspace(-3,3,100))
+    pprof = ag.profiles.ParticleProfile((rs, ms), rbins=np.logspace(-3,3,100))
 
     # uniform mass sampling makes it hard to get the density right at small radii
     ritest = np.logspace(-1.,-0.1, 100)
@@ -39,8 +39,8 @@ def test_sample_radii_adaptive(profile, embed_plot):
     # These are the optimal weights for the sampling
     # We have a lot more (lower mass) particles at small radii
     weights = 1. / (prof.density(ri)*ri**2 * ri) 
-    rs,ms = at.numerics.sample.sample_rimi_from_density(ri, prof.density(ri), 1000000, weights=weights )
-    pprof = at.profiles.ParticleProfile((rs, ms), rbins=np.logspace(-10,10,1000))
+    rs,ms = ag.numerics.sample.sample_rimi_from_density(ri, prof.density(ri), 1000000, weights=weights )
+    pprof = ag.profiles.ParticleProfile((rs, ms), rbins=np.logspace(-10,10,1000))
 
     if profile == "plummer":
         # At large radii the histogram needed to calculate the
@@ -62,11 +62,11 @@ def test_sample_radii_adaptive(profile, embed_plot):
 #     prof0 = standard_profiles(profile)
 
 #     ri = np.logspace(-10, 10, 1000)
-#     prof = at.profiles.NumericalProfile(ri, prof0.density(ri))
+#     prof = ag.profiles.NumericalProfile(ri, prof0.density(ri))
 
 #     weights = 1. / (prof.density(ri)*ri**2 * ri)
-#     rs,ms = at.numerics.sampling.sample_rimi_from_density(ri, prof.density(ri), 200000, weights=weights)
-#     Es = at.numerics.sampling.sample_conditional_energy_adaptive_batched(prof.potential(rs), prof.f_of_e, nintegrate=400)
+#     rs,ms = ag.numerics.sampling.sample_rimi_from_density(ri, prof.density(ri), 200000, weights=weights)
+#     Es = ag.numerics.sampling.sample_conditional_energy_adaptive_batched(prof.potential(rs), prof.f_of_e, nintegrate=400)
 
 #     n_of_e,ebins  = np.histogram(Es, weights=ms, bins=prof.potential(np.logspace(-5,5,100)))
 #     n_of_e = n_of_e / (ebins[1:] - ebins[:-1])
@@ -93,14 +93,14 @@ def test_sample_and_integrate(profile, embed_plot):
 
     # First integrate a bit to make sure we are uncorrelated with initial position
     tmax = prof.tcirc(rps)
-    # rs, vrs = at.numerics.sampling.integrate_radial_orbits(prof.accr, rs, vrs, Ls, tmax, nsteps=1000)
+    # rs, vrs = ag.numerics.sampling.integrate_radial_orbits(prof.accr, rs, vrs, Ls, tmax, nsteps=1000)
     # rs = np.abs(rs)
 
     # Now integrate and measure time-averaged mass profile
     # (The time-averaging helps enhance the statistics at same costs)
     rho, n = 0, 0
-    for rs, vrs in at.numerics.sample.integrate_radial_orbits_with_snaps(prof.accr, rs, vrs, Ls, tmax, nsnaps=100, nsteps_per_snap=10):
-        rhoinew, minew = at.numerics.sample.get_mass_profile(rs, ms, rbins)
+    for rs, vrs in ag.numerics.sample.integrate_radial_orbits_with_snaps(prof.accr, rs, vrs, Ls, tmax, nsnaps=100, nsteps_per_snap=10):
+        rhoinew, minew = ag.numerics.sample.get_mass_profile(rs, ms, rbins)
         rho += rhoinew
         n += 1
     rho /= n
@@ -140,9 +140,9 @@ def test_sample_r_given_rpra(profile, embed_plot):
     ra = np.clip(rp*10**np.random.uniform(0, 4, len(rp)), prof.rmin(), prof.rmax())
 
     # Calculate something proportional to the radial angle variable
-    theta_rel_max = at.numerics.integrate.vr_integral_tanh_peri_apo(prof.potential, rp, ra, p=-0.5)
-    r = at.numerics.sample.sample_r_given_rp_ra_metropolis(prof.potential, rp, ra, nsteps=40)
-    theta_rel = at.numerics.integrate.vr_integral_tanh_peri_apo(prof.potential, rp, ra, p=-0.5, rmax=r)
+    theta_rel_max = ag.numerics.integrate.vr_integral_tanh_peri_apo(prof.potential, rp, ra, p=-0.5)
+    r = ag.numerics.sample.sample_r_given_rp_ra_metropolis(prof.potential, rp, ra, nsteps=40)
+    theta_rel = ag.numerics.integrate.vr_integral_tanh_peri_apo(prof.potential, rp, ra, p=-0.5, rmax=r)
     u = theta_rel/theta_rel_max
 
     # If the sampling is correct, u should be uniformly distributed

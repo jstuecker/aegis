@@ -1,5 +1,5 @@
 import numpy as np
-import adiabatic_tides as at
+import aegis as ag
 
 import io
 import pytest
@@ -30,22 +30,22 @@ def embed_plot(extras):
 
 def standard_profiles(name):
     if name == "nfw": # nfw with rs ~ 1
-        return at.profiles.NFWProfile(conc=10., r200c=10.)
+        return ag.profiles.NFWProfile(conc=10., r200c=10.)
     elif name[0:4] == "anfw": # anisotropic nfw
         beta = float(name[4:])
-        return at.profiles.NFWProfile(conc=10., r200c=10., anisotropy=beta)
+        return ag.profiles.NFWProfile(conc=10., r200c=10., anisotropy=beta)
     elif name == "plummer":
-        return at.profiles.PlummerProfile()
+        return ag.profiles.PlummerProfile()
     elif name == "isotherm":
-        return at.profiles.IsothermalSphere()
+        return ag.profiles.IsothermalSphere()
     elif name[0:8] == "powerlaw":
         slope = float(name[8:])
         print("Powerlaw with slope = %.2f" % slope)
-        return at.profiles.PowerlawProfile(alpha=slope, anisotropy=0.)
-        # return at.profiles.PowerlawProfile(slope=-slope, rhoc=1.)
+        return ag.profiles.PowerlawProfile(alpha=slope, anisotropy=0.)
+        # return ag.profiles.PowerlawProfile(slope=-slope, rhoc=1.)
     elif name[0:5] == "aniso":
         result = parse.parse("aniso{beta}pow{alpha}", name)
-        return at.profiles.PowerlawProfile(alpha=float(result["alpha"]), anisotropy=float(result["beta"]), rhoc=1.)
+        return ag.profiles.PowerlawProfile(alpha=float(result["alpha"]), anisotropy=float(result["beta"]), rhoc=1.)
     else:
         raise ValueError("Unknown profile %s" % name)
     

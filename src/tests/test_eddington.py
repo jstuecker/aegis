@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 import matplotlib.pyplot as plt
-import adiabatic_tides as at
+import aegis as ag
 
 from .test_config import embed_plot, check_max_relative_error, standard_profiles, plot_relative_error
 
@@ -13,7 +13,7 @@ def test_nfw_galpy(record_property):
 
     prof_nfw = standard_profiles("nfw")
     # r = np.logspace(-7, 7, 1000)
-    # prof_num = at.profiles.NumericalProfile(r, prof_nfw.density(r))
+    # prof_num = ag.profiles.NumericalProfile(r, prof_nfw.density(r))
     prof_num = prof_nfw
 
     galpy_nfw = potential.NFWPotential(amp=1,a=1) # these don't matter, we normalize the profile anyway
@@ -39,9 +39,9 @@ def test_nfw_galpy(record_property):
     assert max_rel_err < 1e-2
 
 # def test_pss():
-#     pprof = at.profiles.PowerlawProfile(-1, rhoc=1.)
+#     pprof = ag.profiles.PowerlawProfile(-1, rhoc=1.)
 
-#     pss = at.phasespace.IsotropicPhaseSpaceSolver(pprof) # , rbins=2000, rnorm=1., rmax=1e6, rmin=1e-6, nbinsE = 100, dlog_emin=-3
+#     pss = ag.phasespace.IsotropicPhaseSpaceSolver(pprof) # , rbins=2000, rnorm=1., rmax=1e6, rmin=1e-6, nbinsE = 100, dlog_emin=-3
     
 #     rtest = np.logspace(-8, 8, 7*33)
 #     etest = pprof.potential(rtest)
@@ -60,9 +60,9 @@ def test_known_f_of_e(profile, embed_plot):
     np.seterr(all='raise')
 
     prof = standard_profiles(profile)
-    # nprof = at.profiles.NumericalProfile(rsetup, prof.density(rsetup), ancorphi="rmin")
+    # nprof = ag.profiles.NumericalProfile(rsetup, prof.density(rsetup), ancorphi="rmin")
     prof.cfg.eddington.nr = 4000
-    phasespace = at.phasespace.EddingtonPhaseSpace(prof.density, prof.potential, prof.cfg.general, prof.cfg.eddington, anisotropy=0.)
+    phasespace = ag.phasespace.EddingtonPhaseSpace(prof.density, prof.potential, prof.cfg.general, prof.cfg.eddington, anisotropy=0.)
 
     rtest = np.geomspace(prof.rmin()*1e2, prof.rmax()/100, 7*33)
     
@@ -76,9 +76,9 @@ def test_known_f_of_e(profile, embed_plot):
     check_max_relative_error(f2, f1, 2e-3)
 
 def integrate_rho_f_rho(ri, rho):
-    e, f = at.numerics.integrate.eddington_inversion(ri, rho)
+    e, f = ag.numerics.integrate.eddington_inversion(ri, rho)
 
-    rho_new = at.numerics.integrate.integrate_f_to_density(e, f)
+    rho_new = ag.numerics.integrate.integrate_f_to_density(e, f)
     
     return rho,f,rho_new
 
@@ -120,14 +120,14 @@ def test_rho_f_rho_adaptive(profile, embed_plot):
         tolerance = 2e-3
 
     prof = standard_profiles(profile)
-    prof.phase_space = at.phasespace.EddingtonPhaseSpace(prof.density, prof.potential, prof.cfg.general, prof.cfg.eddington, anisotropy=0.)
-    # prof = at.profiles.NumericalProfile(rsetup, prof.density(rsetup))
+    prof.phase_space = ag.phasespace.EddingtonPhaseSpace(prof.density, prof.potential, prof.cfg.general, prof.cfg.eddington, anisotropy=0.)
+    # prof = ag.profiles.NumericalProfile(rsetup, prof.density(rsetup))
 
     rev = np.geomspace(max(1e-10, prof.rmin()*1e2), min(1e10, prof.rmax()/1e2), 7*31)
     # prof.f_of_e(E=(0.1,0.2), nintegrate=400)
     def phi(r): return prof.potential(r, zero_at_zero=True)
-    # rho_new = at.numerics.integrals.integrate_f_paspace(prof.f_of_el, phi, prof.accr, rev, N=200) # , rperirange=(rsetup[0], rsetup[-1]), raporange=(rsetup[0], rsetup[-1])
-    rho_new = at.numerics.integrate.integrate_f_to_density_adaptive(prof.f_of_e, phi(rev), nintegrate=400)
+    # rho_new = ag.numerics.integrals.integrate_f_paspace(prof.f_of_el, phi, prof.accr, rev, N=200) # , rperirange=(rsetup[0], rsetup[-1]), raporange=(rsetup[0], rsetup[-1])
+    rho_new = ag.numerics.integrate.integrate_f_to_density_adaptive(prof.f_of_e, phi(rev), nintegrate=400)
     rho = prof.density(rev)
 
     sel = np.ones_like(rev, dtype=bool)
@@ -144,8 +144,8 @@ def test_aniso_vs_iso_inv(profile):
 
     prof = standard_profiles(profile)
 
-    E,fa = at.numerics.integrate.anisotropic_inversion(rsetup, prof.density(rsetup), prof.potential(rsetup, zero_at_zero=True), beta=0.)
-    E,fb = at.numerics.integrate.eddington_inversion(rsetup, prof.density(rsetup), prof.potential(rsetup))
+    E,fa = ag.numerics.integrate.anisotropic_inversion(rsetup, prof.density(rsetup), prof.potential(rsetup, zero_at_zero=True), beta=0.)
+    E,fb = ag.numerics.integrate.eddington_inversion(rsetup, prof.density(rsetup), prof.potential(rsetup))
 
     check_max_relative_error(fa[sel], fb[sel], 1e-2)
 
@@ -158,7 +158,7 @@ def test_known_aniso_fel(profile, embed_plot):
     beta = prof.anisotropy
 
     ri = np.logspace(-15,15,2000)
-    E,f1 = at.numerics.integrate.anisotropic_inversion(ri, prof.density(ri), prof.potential(ri), beta=beta, nintegrate=100)
+    E,f1 = ag.numerics.integrate.anisotropic_inversion(ri, prof.density(ri), prof.potential(ri), beta=beta, nintegrate=100)
     
     sel = (ri > 1e-8) & (ri < 1e4)
     phi = prof.potential(ri[sel])
@@ -181,7 +181,7 @@ def test_known_aniso_fel_profile(profile, embed_plot):
 
     prof = standard_profiles(profile)
     ri = np.logspace(-15,15,2000)
-    nprof = at.profiles.NumericalProfile(ri, prof.density(ri), anisotropy=prof.anisotropy)
+    nprof = ag.profiles.NumericalProfile(ri, prof.density(ri), anisotropy=prof.anisotropy)
     
     sel = (ri > 1e-8) & (ri < 1e4)
     phi = prof.potential(ri[sel])
@@ -205,8 +205,8 @@ def test_known_fel_integration(profile, embed_plot):
     prof = standard_profiles(profile)
 
     r = np.logspace(-4,4,400)
-    # rho = at.numerics.integrate.integrate_fofel_adaptive(prof.f_of_el, prof.potential, r)
-    # rho = at.numerics.integrate.integrate_f_paspace(prof.f_of_rperi_rapo, prof.potential, prof.accr, r)
+    # rho = ag.numerics.integrate.integrate_fofel_adaptive(prof.f_of_el, prof.potential, r)
+    # rho = ag.numerics.integrate.integrate_f_paspace(prof.f_of_rperi_rapo, prof.potential, prof.accr, r)
 
     if profile == "plummer":
         # For plummmer, it is not so great to integrate in logarithmic radial space

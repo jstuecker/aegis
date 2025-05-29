@@ -1,11 +1,11 @@
-import adiabatic_tides as at
+import aegis as ag
 import numpy as np
 import pytest
 import os
 
 from . import test_config as tc
 from .test_config import embed_plot, standard_profiles
-from adiabatic_tides.convergence_plots import plot_perisplit_integration, plot_poisson_convergence
+from aegis.convergence_plots import plot_perisplit_integration, plot_poisson_convergence
 
 # Tests in this module are slow and do not make assertions
 # rather they add plots to the report that can be checked manually
@@ -23,7 +23,7 @@ def test_plot_single_perisplit_integration(profile, embed_plot):
     prof = standard_profiles(profile)
 
     ri = np.logspace(-10,10,2000)
-    nprof = at.profiles.NumericalProfile(ri, prof.density(ri))
+    nprof = ag.profiles.NumericalProfile(ri, prof.density(ri))
     fig, axs = plot_perisplit_integration(nprof, norb=20, npart=100000, steps_per_orb=100)
     savefig(fig, "single_perisplit", f"{profile}.pdf")
 
@@ -35,9 +35,9 @@ def test_plot_single_perisplit_integration(profile, embed_plot):
 def test_plot_perisplit_integration_pow(profile, embed_plot):
     prof = standard_profiles(profile)
     # ri = np.logspace(-10,10,2000)
-    # nprof = at.profiles.NumericalProfile(ri, prof.density(ri))
+    # nprof = ag.profiles.NumericalProfile(ri, prof.density(ri))
 
-    from adiabatic_tides.convergence_plots import plot_perimultisplit_integration
+    from aegis.convergence_plots import plot_perimultisplit_integration
 
     fig, axs, res = plot_perimultisplit_integration(prof, 100000, norb=20, steps_per_orb=200)
     savefig(fig, "perisplit_pow", f"{profile}.pdf")
@@ -50,9 +50,9 @@ def test_plot_perisplit_integration_pow(profile, embed_plot):
 def test_plot_perisplit_integration_aniso_nfw(anisotropy, embed_plot):
     prof = standard_profiles("nfw")
     ri = np.logspace(-10,10,2000)
-    nprof = at.profiles.NumericalProfile(ri, prof.density(ri), anisotropy=anisotropy)
+    nprof = ag.profiles.NumericalProfile(ri, prof.density(ri), anisotropy=anisotropy)
 
-    from adiabatic_tides.convergence_plots import plot_perimultisplit_integration
+    from aegis.convergence_plots import plot_perimultisplit_integration
 
     fig, axs, res = plot_perimultisplit_integration(nprof, 100000, norb=20, steps_per_orb=200)
     savefig(fig, "perisplit_nfw", f"nfw_aniso{anisotropy}.pdf")
