@@ -46,14 +46,14 @@ def plot_perisplit_integration(prof, npart=100000, nsteps_metropolis=64, rpmin=0
     
     return fig,axs
 
-def plot_perimultisplit_integration(prof, n_per_split=100000, nsteps_metropolis=64, norb=40, steps_per_orb=100, rpsplits=None, ramax=None):
+def plot_perimultisplit_integration(prof, n_per_split=100000, nsteps_metropolis=64, norb=40, steps_per_orb=100, rpsplits=None, ramax=None, nbins=121):
     if rpsplits is None:
         rpsplits = np.insert(np.logspace(-3,3,7), 0, 1e-6)
     rs0,Es0,Ls0,vrs0,ms = prof.sample_particles_perisplits(n_per_split, rpsplits=rpsplits, flat=False, nsteps_metropolis=nsteps_metropolis, ramax=ramax)
     iperilow = np.arange(rs0.shape[0])[:,np.newaxis] * np.ones(rs0.shape[1], dtype=np.int64)
     tmax = prof.tcirc(rpsplits[iperilow.flat].reshape(rs0.shape))
 
-    rbins, rbinsaniso = np.logspace(-3, 3, 61), np.logspace(-3, 3, 21)
+    rbins, rbinsaniso = np.logspace(-3, 3, nbins), np.logspace(-3, 3, 21)
     rcent, rcentaniso = np.sqrt(rbins[1:] * rbins[:-1]), np.sqrt(rbinsaniso[1:] * rbinsaniso[:-1])
     rhoref = prof.density(rcent)
 
@@ -99,7 +99,8 @@ def plot_perimultisplit_integration(prof, n_per_split=100000, nsteps_metropolis=
     axs[2].semilogx(rcentaniso, betamean_red, color="green", label=r"Reduced, Av(%d)" % norb, lw=2, ls="dotted")
 
     for i in range(0,len(rpsplits)-1):
-        rhotrue = numerics.integrate.integrate_fofel_adaptive_rperi_lim(prof.f_of_el, prof.potential, rcent, N=200, rp1=rpsplits[i], rp2=rpsplits[i+1])
+        # rhotrue = numerics.integrate.integrate_fofel_adaptive_rperi_lim(prof.f_of_el, prof.potential, rcent, N=200, rp1=rpsplits[i], rp2=rpsplits[i+1])
+        rhotrue = prof.compute_pa_space_integral(rcent, rpmin=rpsplits[i], rpmax=rpsplits[i+1], ramax=ramax)
         axs[0].loglog(rcent, rhotrue, color="black", ls="dashed", alpha=0.6, label="true" if i == 0 else None)
         axs[1].semilogx(rcent, rhotrue/rhoref, color="black", ls="dashed", alpha=0.6)
 
