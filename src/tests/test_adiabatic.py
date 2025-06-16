@@ -153,8 +153,6 @@ def test_weak_tide_composite():
     dmprof = ag.profiles.NumericalProfile(ri=ri, rho=rho_dm(ri))
     cprof = ag.profiles.CompositeProfile(star=starprof, dm=dmprof)
 
-
-    cprof = ag.profiles.CompositeProfile(star=starprof, dm=dmprof)
     tprof = ag.adiabatic.AdiabaticTidalTransformation(cprof, tide=1e-4, verbose=1).run().assemble_total_profile()
 
     rdm = np.logspace(-4, 2, 100)
