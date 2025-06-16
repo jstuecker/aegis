@@ -103,6 +103,19 @@ class RadialProfile():
         rtid, rmax = self.rtid(), self.rmax()
         return rtid if rtid < rmax else rmax
     
+    def _pa_space_boundaries(self, rpmin=None, rpmax=None, ramin=None, ramax=None):
+        """Defines boundaries in peri-apo space with optional user-defined limits"""
+        rpmin = rpmin or self.rmin()
+        ramin = max(ramin or self.rmin(), rpmin)
+
+        if ramax is None: 
+            ramax = self.rapo_max()
+        else:
+            ramax = min(self.rapo_max(), ramax)
+        rpmax = min(rpmax or self.rlmax(), ramax)
+
+        return rpmin, rpmax, ramin, ramax
+    
     #----------- Potential related functions ----------# 
     # These functions follow directly from the ones above and do not
     # need to be implemented by subclasses
@@ -372,14 +385,11 @@ class RadialProfile():
     
     #----------- Integrals and Moments --------------#
 
-    def compute_pa_space_integral(self, r, f_of_rp_ra=None, vrmoment=0, vtmoment=0, vmoment=0, nintegrate=40, ramax=None, component="self", c_spacing=0.5):
+    def compute_pa_space_integral(self, r, f_of_rp_ra=None, vrmoment=0, vtmoment=0, vmoment=0, nintegrate=40, rpmin=None, rpmax=None, ramin=None, ramax=None, component="self", c_spacing=0.5):
         """Integrates a function over velocity-space through peri-apo-space discretization
         f_of_rp_ra : the phase space density (dM/d3x/d3v) with peri and apo centers as arguments
         """
-        if ramax is None: 
-            ramax = self.rapo_max()
-        else:
-            ramax = min(self.rapo_max(), ramax)
+        rpmin, rpmax, ramin, ramax = self._pa_space_boundaries(rpmin=rpmin, rpmax=rpmax, ramin=ramin, ramax=ramax)
 
         if f_of_rp_ra is None:
             f_of_rp_ra = functools.partial(self.f_of_rperi_rapo, component=component)
@@ -391,9 +401,9 @@ class RadialProfile():
         is_limited = numerics.search.profile_is_limited(accr, rpmin=self.rmin())
         if is_limited:
             rperi, rapo, rlmax, rtid, ramax_of_rp = numerics.interpolate.define_paspace_boundaries(pot, accr, daccdr, rpmin=self.rmin(), rmax=self.rmax())
-            rperirange, raporange = (self.rmin(), rlmax), (self.rmin(), ramax_of_rp)
+            rperirange, raporange = (rpmin, rpmax), (ramin, lambda rp : min(ramax_of_rp(rp), ramax))
         else:
-            rperirange, raporange = (self.rmin(), ramax), (self.rmin(), ramax)
+            rperirange, raporange = (rpmin, rpmax), (ramin, ramax)
 
         return numerics.integrate.integrate_f_paspace(f_of_rp_ra, pot, accr, r, N=nintegrate, N2=nintegrate,
                                                       rperirange=rperirange, raporange=raporange, 
@@ -604,10 +614,8 @@ class RadialProfile():
         f :     Provide to use a different phase space distribution function (defaults to self.f)
                 May have same signatures as weighted
         """
-        rpmin = rpmin or self.rmin()
-        ramin = max(ramin or self.rmin(), rpmin)
-        ramax = ramax or self.rapo_max()
-        rpmax = min(rpmax or self.rlmax(), ramax)
+        # Define minimal and maximal peri-apo-centers including the constraints given by the profile
+        rpmin, rpmax, ramin, ramax = self._pa_space_boundaries(rpmin=rpmin, rpmax=rpmax, ramin=ramin, ramax=ramax)
 
         nintegrate = nintegrate or self.cfg.sampling.nintegrate
         ninterp = ninterp or self.cfg.sampling.ninterp
@@ -664,6 +672,10 @@ class RadialProfile():
                     e1, e2 = numerics.sample.orthogonal_vectors(vr)
                     p["vel"] = vr + e1 * vt_xy[...,0,np.newaxis] + e2 * vt_xy[...,1,np.newaxis]
 
+            if ("rrho" in result) or ("rho" in result):
+                p["rrho"] = np.geomspace(rpmin, ramax, 400)
+                p["rho"] = self.compute_pa_space_integral(p["rrho"], f, rpmin=rpmin, rpmax=rpmax, ramin=ramin, ramax=ramax)
+
         if "dict" in result:
             return p
         else:
@@ -673,7 +685,7 @@ class RadialProfile():
                 res.append(p[key])
             return res
 
-    def sample_particles_perisplits(self, size_per_split=10000, rpsplits=(None, None), result="r_e_l_vr_m", rmax=None, flat=True, **kwargs):
+    def sample_particles_perisplits(self, size_per_split=10000, rpsplits=(None, None), result="r_e_l_vr_m", ramax=None, flat=True, **kwargs):
         """See sample_r_E_L_vr_m_metropolis for a detailed description of optional keyword parameters
 
         size_per_split : number of particles in each split
@@ -684,7 +696,7 @@ class RadialProfile():
         res = []
 
         for i in range(len(rpsplits)-1):
-            res.append(self.sample_particles(size_per_split, result=result, rpmin=rpsplits[i], rpmax=rpsplits[i+1], rmax=rmax, **kwargs))
+            res.append(self.sample_particles(size_per_split, result=result, rpmin=rpsplits[i], rpmax=rpsplits[i+1], ramax=ramax, **kwargs))
 
         outputs = []
         if "dict" in result:

@@ -17,9 +17,9 @@ def plot_profile_rel(axs, rbins, rhoi, rhoref, **kwargs):
     axs[0].set_ylabel(r"$\rho$")
     axs[1].set_ylabel(r"$\rho/\rho_0$")
 
-def plot_perisplit_integration(prof, npart=100000, nsteps_metropolis=64, rpmin=0.1, rpmax=1.0, norb=100, steps_per_orb=100):
+def plot_perisplit_integration(prof, npart=100000, nsteps_metropolis=64, rpmin=0.1, rpmax=1.0, norb=100, steps_per_orb=100, ramax=1e4):
 
-    rs0,Es0,Ls0,vrs0,ms,ri,rho = prof.sample_particles(npart, mode="r_rp_l_vr_m_rrho_rho", rpmin=rpmin, rpmax=rpmax, nsteps_metropolis=nsteps_metropolis, rmax=1e4)
+    rs0,Es0,Ls0,vrs0,ms,ri,rho = prof.sample_particles(npart, result="r_rp_l_vr_m_rrho_rho", rpmin=rpmin, rpmax=rpmax, nsteps_metropolis=nsteps_metropolis, ramax=ramax)
 
     tmax = prof.tcirc(rpmin)
     
@@ -46,10 +46,10 @@ def plot_perisplit_integration(prof, npart=100000, nsteps_metropolis=64, rpmin=0
     
     return fig,axs
 
-def plot_perimultisplit_integration(prof, n_per_split=100000, nsteps_metropolis=64, norb=40, steps_per_orb=100, rpsplits=None):
+def plot_perimultisplit_integration(prof, n_per_split=100000, nsteps_metropolis=64, norb=40, steps_per_orb=100, rpsplits=None, ramax=None):
     if rpsplits is None:
         rpsplits = np.insert(np.logspace(-3,3,7), 0, 1e-6)
-    rs0,Es0,Ls0,vrs0,ms = prof.sample_particles_perisplits(n_per_split, rpsplits=rpsplits, flat=False, nsteps_metropolis=nsteps_metropolis)
+    rs0,Es0,Ls0,vrs0,ms = prof.sample_particles_perisplits(n_per_split, rpsplits=rpsplits, flat=False, nsteps_metropolis=nsteps_metropolis, ramax=ramax)
     iperilow = np.arange(rs0.shape[0])[:,np.newaxis] * np.ones(rs0.shape[1], dtype=np.int64)
     tmax = prof.tcirc(rpsplits[iperilow.flat].reshape(rs0.shape))
 

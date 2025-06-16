@@ -631,7 +631,7 @@ def integrate_f_paspace(f_of_rp_ra, pot, accr, r, N=32, N2=None, rperirange=(0, 
             fval = np.zeros_like(e)
 
             rps, ras = np.broadcast_arrays(rp[...,np.newaxis], ra)
-            fval[valid] = f_of_rp_ra(rps[valid], ras[valid])
+            fval[valid] = f_of_rp_ra(rp=rps[valid], ra=ras[valid])
 
             if vmoment != 0:
                 v = np.sqrt(np.clip(2*e - 2*phir[...,np.newaxis,np.newaxis], 0, None))
