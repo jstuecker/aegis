@@ -7,9 +7,36 @@ from .integrate import calculate_radial_action_tanh_peri_apo, calculate_dj_de_ta
 
 # ==================== Generic Interpolation Functions ===================== #
 
+def extrasafe_pchip_interpolator(x, y, extrapolate=False, **kwargs):
+    """Returns the interpolation function of a PchipInterpolator, but
+    guarantees that the evaluated function value is never out of bounds
+    of each subinterval. In the PchipInterpolator, some numerical round-off
+    errors may break the monotonicity of the interpolated function. This
+    may break things (e.g. creating negative distribution functions) and
+    it is better to gurantee explcitily that this doesn't happen
+    """
+    assert not extrapolate , "Cannot extrapolate with this method"
+
+    ip = PchipInterpolator(x, y, extrapolate=extrapolate, **kwargs)
+
+    def f(xev):
+        iev = np.searchsorted(x, xev)
+        # y-value before and after the interpolation point
+        y0, y1 = y[np.clip(iev-1, 0, len(x)-1)], y[np.clip(iev, 0, len(x)-1)]
+
+        yev = np.clip(ip(xev), np.minimum(y0,y1), np.maximum(y0,y1))
+
+        return yev
+    
+    return f
+
 def define_interpolator(x, y, method="pchip", bounds="constant", **kwargs):
+    y[np.abs(y) <= 1e-200] = 0. # avoid numerical issues occuring around minimal double prec. number (~ 1e-300)
+
     if method == "pchip":
         ip = PchipInterpolator(x, y, extrapolate=False, **kwargs)
+    elif method == "xpchip":
+        ip = extrasafe_pchip_interpolator(x, y, extrapolate=False, **kwargs)
     elif method == "linear":
         ip = lambda xev : np.interp(xev, x, y, left=np.nan, right=np.nan)
     else:
