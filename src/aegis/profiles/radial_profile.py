@@ -401,7 +401,7 @@ class RadialProfile():
         is_limited = numerics.search.profile_is_limited(accr, rpmin=self.rmin())
         if is_limited:
             rperi, rapo, rlmax, rtid, ramax_of_rp = numerics.interpolate.define_paspace_boundaries(pot, accr, daccdr, rpmin=self.rmin(), rmax=self.rmax())
-            rperirange, raporange = (rpmin, rpmax), (ramin, lambda rp : min(ramax_of_rp(rp), ramax))
+            rperirange, raporange = (rpmin, rpmax), (ramin, lambda rp : np.minimum(ramax_of_rp(rp), ramax))
         else:
             rperirange, raporange = (rpmin, rpmax), (ramin, ramax)
 
