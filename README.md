@@ -1,5 +1,14 @@
 # AEGIS (Adiabatic Evolution through Gravitationally Induced Stripping)
 
+# Installation:
+```bash
+pip install -e .
+```
+
+# Running unit tests:
+```
+pytest -m "not veryslow"
+```
 
 # Need to update the readme below later
 
