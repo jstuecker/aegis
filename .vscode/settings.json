@@ -5,5 +5,5 @@
         "--html=report.html",
         "--self-contained-html"
     ],
-    "python.testing.cwd": "${workspaceFolder}/src/tests"
+    "python.testing.cwd": "${workspaceFolder}/tests"
 }
