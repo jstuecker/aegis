@@ -390,3 +390,50 @@ class RadialTidalProfile(RadialProfile):
 
     def __repr__(self):
         return self.__str__()
+    
+class HernquistProfile(RadialProfile):
+    """A Hernquist profile, as in https://ui.adsabs.harvard.edu/abs/1990ApJ...356..359H/abstract"""
+    default_config = Config(general=GeneralConfig(rmin=1e-15, rmax=1e8))
+
+    def __init__(self, a, M, anisotropy=0., config : Config | None = None):
+        super().__init__(anisotropy=anisotropy, config=config)
+
+        self.a = a
+        self.M = M
+        
+        self.phasespace_initialized =  False
+
+    def potential(self, r, zero_at_zero=True, component="total"):
+        if not zero_at_zero:
+            return - self.G * self.M / (r + self.a)
+        else:
+            sel = np.array(r) > 1e-5 * self.a
+            phi = np.zeros_like(r)
+
+            phi[sel] = self.G * self.M * (1./self.a - 1./(r[sel] + self.a))
+            phi[~sel] = self.G * self.M * (r[~sel]/self.a**2 - 2.*r[~sel]**2/self.a**3)
+
+            return phi
+    
+    def m_of_r(self, r, component="total"):
+        return self.M * r**2 / (r + self.a)**2
+    
+    def density(self, r, component="total"):
+        return (self.M / (2.*np.pi*self.a**3)) * (self.a**4 / (r * (r + self.a)**3))
+    
+    def to_dict(self):
+        d = {}
+        
+        d["M"] = self.M
+        d["a"] = self.a
+        d["anisotropy"] = self.anisotropy
+        
+        return d
+    
+    @classmethod
+    def from_dict(cls, d):
+        """Load a state extracted from a previous '.to_dict()' call"""
+        return cls.__init__(a=d["a"], M=d["M"], anisotropy=d["anisotropy"])
+    
+    def __str__(self):
+        return "HernquistProfile(a=%.5g, M=%.5g, anisotropy=%.5g)" % (self.a, self.M, self.anisotropy)
