@@ -42,7 +42,7 @@ def integrate_tanh_a_b(f, a, b, N=100):
     with np.errstate(divide='ignore', invalid='ignore'):
         dxdt = np.nan_to_num((2./(b-a)) * (b-x)*(x-a), 0.)
     
-    return np.trapz(f(x)*dxdt, t, axis=-1)
+    return np.trapezoid(f(x)*dxdt, t, axis=-1)
 
 def integrate_exp_tanh_a_b(f, a, b, N=100, tmax=None, c=1.):
     """Like integrate_tanh_a_b, but in log-space"""
@@ -59,7 +59,7 @@ def integrate_exp_tanh_a_b(f, a, b, N=100, tmax=None, c=1.):
     with np.errstate(divide='ignore', invalid='ignore'):
         dqdt = np.nan_to_num((2./(logb-loga)) * (logb-q)*(q-loga), 0.)
 
-    return np.trapz(f(x)*x*dqdt, t, axis=-1)
+    return np.trapezoid(f(x)*x*dqdt, t, axis=-1)
 
 def integrate_double_exponential_a_b(f, a, b, N=100, tmax=4., c=1.):
     """ Double exponential integration of f(x) from a to b.
@@ -111,7 +111,7 @@ def integrate_exp_a_inf(f, a=0., N=100, xscale=1.):
     x = np.exp(t)*xscale
     dxdt = x
     
-    return np.trapz(f(x+a)*dxdt, t, axis=-1)
+    return np.trapezoid(f(x+a)*dxdt, t, axis=-1)
 
 def integrate_exp_a_b(f, a=1e-3, b=1., N=100):
     """ Integrates f over the interval (a>0,b) using a log/exp substitution.
@@ -122,7 +122,7 @@ def integrate_exp_a_b(f, a=1e-3, b=1., N=100):
     x = np.exp(t)
     dxdt = x
     
-    return np.trapz(f(x)*dxdt, t, axis=-1)
+    return np.trapezoid(f(x)*dxdt, t, axis=-1)
 
 def integrate_double_exponential_a_inf(f, a=0, N=100, tmax=4., c=1., xscale=1.):
     """ Double exponential integration of f(x) from a to infinity
