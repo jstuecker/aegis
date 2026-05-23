@@ -308,7 +308,7 @@ def simpson_2d(fgrid, xi, ygrid, axisx=0, axisy=1):
 # =========== Methods for Inverting density to phase space  ================ #
 
 def eddington_inversion(ri, rho, phi=None, integrator=None):
-    """Does the Eddington inversion at discrete energies ei=phi
+    r"""Does the Eddington inversion at discrete energies ei=phi
     
     phi : potential -- if not provided a simple Poisson solver is used
           assuming that the distribution rho generates the potential
@@ -357,7 +357,7 @@ def eddington_inversion_adaptive(ri, prof, nintegrate=None):
     return phi, I / (2. * np.pi**2)
 
 def eddington_inversion_diff_last(ri, rho, phi=None, integrator=None):
-    """Does the Eddington inversion at discrete energies ei=phi
+    r"""Does the Eddington inversion at discrete energies ei=phi
     using a different approach where the parent function is calculated first
     
     phi : potential -- if not provided a simple Poisson solver is used
