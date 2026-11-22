@@ -1,60 +1,40 @@
 # AEGIS (Adiabatic Evolution through Gravitationally Induced Stripping)
 
-# Installation:
+AEGIS is a code for evaluating the asymptotic effects of tidal stripping analytically. This preliminary release makes AEGIS publicly available for reproducibility. A dedicated methods paper and fuller documentation are planned.
+
+The following features are already supported:
+
+- **Adiabatic tidal stripping:** self-consistent calculation of remnant density profiles and bound masses for spherical systems in a radial tidal field.
+- **Flexible density profiles:** built-in analytical models, including NFW, Einasto, Hernquist, Plummer, and power-law profiles, alongside numerically specified profiles.
+- **Multiple components:** composite systems, such as dark matter and stars, with component-specific distribution functions and stripping remnants.
+- **Velocity anisotropy:** isotropic and constant-anisotropy initial distribution functions.
+- **Phase-space and orbital calculations:** distribution-function inversion, radial actions, orbital turning points, and orbital periods in spherical potentials.
+- **Particle sampling:** generation of particle realizations from distribution functions for initial conditions of idealized N-body simulations, including weighted sampling for increased resolution in selected orbital regions.
+
+## Installation:
 ```bash
 pip install -e .
 ```
 
-# Running unit tests:
+## Getting started
+
+The following notebooks provide some examples of usage:
+
+- [Tidal stripping](notebooks/examples/composite_example.ipynb):
+  calculate stripped remnants of an NFW halo and a two-component
+  system containing dark matter and stars.
+- [Creating N-body initial conditions](notebooks/tutorials/creating_ics.ipynb):
+  sample particle positions, velocities, and masses for idealized
+  N-body simulations, including equal-mass and adaptive-resolution
+  realizations.
+
+## Running unit tests:
 ```
 pytest -m "not veryslow"
 ```
 
-# Need to update the readme below later
-
-# adiabatic-tides
-Code for evaluating the tidal stripping of dark matter (sub)haloes in the adiabatic limit. For details please read the paper [arXiv:2207.00604](https://arxiv.org/abs/2207.00604)
-
-![alt text](https://github.com/jstuecker/adiabatic-tides/blob/main/img/tidal_experiment.png)
-
-## Directories:
-
-* [adiabatic_tides](adiabatic_tides): Contains all the important python module files. This is the main part of this repository
-* [notebooks](notebooks): Contains example notebooks to show how to use the model
-    - [notebooks/tutorials](notebooks/tutorials): Tutorials for introducing the the code. Best to start here!
-    - [notebooks/paper](notebooks/paper): Notebooks that contain many of the plots presented in the paper. Here is a good place to look for examples!
-    - [notebooks/verification](notebooks/verification): Some very specific notebooks to test numerical validity of the code. Not recommended for most users
-* [caches](caches): Contains some .hdf5 files to store precalculated results. In principle, you can delete this at the cost of needing to recalculate results
-* [img](img): Just an image for enhancing the presentation
-
-## Usage:
-Inside of python:
-
-```
-import sys
-sys.path.append("path/to/adiabatic-tides")
-import adiabatic_tides
-[...]
-```
-
-## Getting Started:
-I'd recommend to start with the jupyter notebook under [notebooks/tutorials/introduction.ipynb](notebooks/tutorials/introduction.ipynb).
-Afterwards you might have a look at the notebooks under [notebooks/paper](notebooks/paper) for some additional examples!
-
-Also don't forget to read [the paper](https://arxiv.org/abs/2207.00604)!
-
-## Requirements:
-* numpy
-* scipy
-* matplotlib
-
-## More:
-For some intuition you might want to watch these videos, showing the potential landscapes and the massloss of subhaloes on a circular and a non-circular orbit:
-* https://youtu.be/RK1cRlplO0k
-* https://youtu.be/3MUma-22yr4
-
 ## Acknowledgement:
-If you use this code, please cite the paper as [Stücker et al. (2022)](https://arxiv.org/abs/2207.00604)
+The paper for this code is not yet published. However, it is an overhaul of the [adiabatic-tides code](https://github.com/jstuecker/adiabatic-tides), so for now, please cite~[Stücker et al. (2022)](https://arxiv.org/abs/2207.00604) if you use AEGIS.
 
 ## References:
 A related code -- treating the effect of stellar encounters on prompt cusps -- can be found here [https://github.com/jstuecker/cusp-encounters](https://github.com/jstuecker/cusp-encounters)
