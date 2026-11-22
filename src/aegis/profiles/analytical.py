@@ -175,7 +175,7 @@ class NFWProfile(RadialProfile):
     @classmethod
     def from_dict(cls, d):
         """Load a state extracted from a previous '.to_dict()' call"""
-        return cls.__init__(conc=d["conc"], r200c=d["r200c"], anisotropy=d["anisotropy"])
+        return cls(conc=d["conc"], r200c=d["r200c"], anisotropy=d["anisotropy"])
     
     def __str__(self):
         return "NFWProfile(conc=%.5g, r200c=%.5g, anisotropy=%.5g)" % (self.conc, self.r200c, self.anisotropy)
@@ -293,6 +293,11 @@ class PowerlawProfile(RadialProfile):
     
     def __str__(self):
         return f"PowerlawProfile(alpha={self.alpha:.5g}, rhoc={self.rhoc:.5g}, anisotropy={self.anisotropy:.5g})"
+
+    @classmethod
+    def from_dict(cls, d):
+        """Load a state extracted from a previous '.to_dict()' call"""
+        return cls(alpha=d["alpha"], rhoc=d["rhoc"], anisotropy=d["beta"])
 
 class IsothermalSphere(RadialProfile):
     def __init__(self, rho0=1., r0=1., config : Config | None = None):
@@ -433,7 +438,7 @@ class HernquistProfile(RadialProfile):
     @classmethod
     def from_dict(cls, d):
         """Load a state extracted from a previous '.to_dict()' call"""
-        return cls.__init__(a=d["a"], M=d["M"], anisotropy=d["anisotropy"])
+        return cls(a=d["a"], M=d["M"], anisotropy=d["anisotropy"])
     
     def __str__(self):
         return "HernquistProfile(a=%.5g, M=%.5g, anisotropy=%.5g)" % (self.a, self.M, self.anisotropy)

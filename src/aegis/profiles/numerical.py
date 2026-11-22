@@ -69,13 +69,15 @@ class NumericalProfile(RadialProfile):
         d["r"] = self.ri
         d["rho"] = self.rhoi
         d["boundary"] = self.boundary
+        d["upper_boundary"] = self.upper_boundary
         d["anisotropy"] = self.anisotropy
         return d
 
     @classmethod
     def from_dict(cls, d):
         """Load a state extracted from a previous '.to_dict()' call"""
-        return cls.__init__(d["ri"], d["rho"], boundary=d["boundary"], anisotropy=d["anisotropy"])
+        return cls(d["r"], d["rho"], boundary=d["boundary"],
+                   upper_boundary=d.get("upper_boundary", "exp"), anisotropy=d["anisotropy"])
 
     def __str__(self):
         return f"NumericalProfile(anisotropy={self.anisotropy:.5g}) with {len(self.ri)} points in ({self.ri[0]:.5g}, {self.ri[-1]:.5g})"
@@ -145,7 +147,7 @@ class ParticleProfile(NumericalProfile):
     @classmethod
     def from_dict(cls, d):
         """Load a state extracted from a previous '.to_dict()' call"""
-        return cls.__init__(particles=d["p"], rbins=d["rbins"])
+        return cls(particles=d["p"], rbins=d["rbins"])
 
     def __str__(self):
         return f"ParticleProfile with {len(self.p['r'])} particles in {len(self.rbins) - 1} bins in ({self.rbins[0]:.5g}, {self.rbins[-1]:.5g})"
